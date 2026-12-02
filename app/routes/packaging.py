@@ -253,17 +253,18 @@ def apply():
     for pkg in packages:
         folder_name = package_folder_name(company_id, pkg.number, total_packages)
         pkg_dir = output_base / folder_name
-        pkg_dir.mkdir(parents=True, exist_ok=True)
+        pkg_inner_dir = pkg_dir / folder_name
+        pkg_inner_dir.mkdir(parents=True, exist_ok=True)
         package_names.append(folder_name)
 
         for pf in pkg.files:
-            dest = pkg_dir / pf.source_path.name
+            dest = pkg_inner_dir / pf.source_path.name
             try:
                 if not pf.source_path.exists():
                     raise FileNotFoundError(f"File not found: {pf.source_path}")
                 shutil.copy2(pf.source_path, dest)
                 files_copied += 1
-                manifest_rows.append({"idImport": pf.id_import, "Ruta": f"{folder_name}/{pf.source_path.name}"})
+                manifest_rows.append({"idImport": pf.id_import, "Ruta": f"{folder_name}/{folder_name}/{pf.source_path.name}"})
                 logger.info("Copied: %s → %s/%s", pf.source_path.name, folder_name, pf.source_path.name)
             except (FileNotFoundError, OSError) as exc:
                 files_error += 1

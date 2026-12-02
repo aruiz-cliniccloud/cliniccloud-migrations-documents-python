@@ -13,7 +13,7 @@ class TestZipFolder:
         assert zip_path == tmp_path / "pkg.zip"
         assert zip_path.exists()
 
-    def test_zip_contains_all_files(self, tmp_path):
+    def test_zip_contains_all_files_under_named_subfolder(self, tmp_path):
         folder = tmp_path / "pkg"
         folder.mkdir()
         (folder / "a.pdf").write_bytes(b"content_a")
@@ -21,8 +21,8 @@ class TestZipFolder:
         zip_path = zip_folder(folder)
         with zipfile.ZipFile(zip_path) as zf:
             names = zf.namelist()
-        assert "a.pdf" in names
-        assert "b.pdf" in names
+        assert "pkg/a.pdf" in names
+        assert "pkg/b.pdf" in names
 
     def test_zip_internal_paths_use_forward_slash(self, tmp_path):
         folder = tmp_path / "pkg"
@@ -32,8 +32,7 @@ class TestZipFolder:
         zip_path = zip_folder(folder)
         with zipfile.ZipFile(zip_path) as zf:
             names = zf.namelist()
-        assert all("/" in n or not n.endswith(".pdf") for n in names)
-        assert any("sub/doc.pdf" in n for n in names)
+        assert "pkg/sub/doc.pdf" in names
 
     def test_original_folder_is_preserved(self, tmp_path):
         folder = tmp_path / "pkg"
@@ -57,4 +56,4 @@ class TestZipFolder:
         (folder / "data.txt").write_text("hello world")
         zip_path = zip_folder(folder)
         with zipfile.ZipFile(zip_path) as zf:
-            assert zf.read("data.txt") == b"hello world"
+            assert zf.read("pkg/data.txt") == b"hello world"

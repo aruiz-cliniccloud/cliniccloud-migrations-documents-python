@@ -13,6 +13,6 @@ def zip_folder(folder: Path) -> Path:
         for file in sorted(folder.rglob("*")):
             if file.is_file():
                 # Use POSIX-style relative path as the archive name
-                arc_name = file.relative_to(folder).as_posix()
+                arc_name = f"{folder.name}/{file.relative_to(folder).as_posix()}"
                 zf.write(file, arc_name)
     return zip_path
